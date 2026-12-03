@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kopi Senja | Kedai Kopi</title>
+  <title>Kopi Senja | Kedai Kopi & Pemesanan Online</title>
 
   <style>
-    /* ===== Variabel warna (ubah di sini untuk ganti tema) ===== */
     :root {
       --espresso: #2b1d16;
       --putih: #faf8f5;
       --karamel: #c8803a;
       --sage: #4a6b57;
       --abu: #ece7e0;
+      --merah: #c0392b;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,8 +33,15 @@
       background: var(--espresso); color: var(--putih);
     }
     .logo { font-size: 1.3rem; font-weight: bold; }
+    nav { display: flex; align-items: center; }
     nav a { margin-left: 20px; }
     nav a:hover { color: var(--karamel); }
+    .btn-nav-cart {
+      margin-left: 20px; padding: 6px 14px;
+      background: var(--karamel); color: var(--espresso);
+      border: 0; border-radius: 20px; font-weight: bold;
+      cursor: pointer; font-family: inherit;
+    }
     .menu-toggle {
       display: none; background: none; border: 0;
       color: var(--putih); font-size: 1.6rem; cursor: pointer;
@@ -42,7 +49,7 @@
 
     /* ===== Hero ===== */
     .hero {
-      min-height: 80vh;
+      min-height: 75vh;
       display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
       padding: 0 8vw;
       background: var(--espresso);
@@ -54,7 +61,7 @@
     .btn {
       display: inline-block; padding: 12px 26px;
       background: var(--karamel); color: var(--espresso);
-      border-radius: 4px; font-weight: bold;
+      border: 0; border-radius: 4px; font-weight: bold; cursor: pointer; font-family: inherit;
     }
     .btn:hover { background: #dc9650; }
 
@@ -81,33 +88,91 @@
     .item {
       padding: 20px; background: #fff;
       border: 1px solid var(--abu); border-radius: 8px;
-      display: flex; flex-direction: column; gap: 6px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
     }
     .item.hidden { display: none; }
-    .harga { color: var(--sage); font-weight: bold; }
+    .harga { color: var(--sage); font-weight: bold; font-size: 1.05rem; }
     .pesan {
-      margin-top: 8px; padding: 8px;
+      margin-top: 8px; padding: 10px;
       background: var(--sage); color: #fff;
-      border: 0; border-radius: 4px; cursor: pointer; font-family: inherit;
+      border: 0; border-radius: 4px; cursor: pointer; font-family: inherit; font-weight: bold;
     }
     .pesan:hover { background: #3a5545; }
 
-    /* ===== Kontak ===== */
-    .info { list-style: none; margin-bottom: 24px; }
+    /* ===== Modal Keranjang ===== */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 50;
+      background: rgba(0, 0, 0, 0.6);
+      justify-content: center; align-items: center; padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 500px; max-height: 90vh;
+      overflow-y: auto; border-radius: 10px; padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--abu); padding-bottom: 12px; margin-bottom: 16px;
+    }
+    .close-modal {
+      background: none; border: 0; font-size: 1.5rem; cursor: pointer; color: var(--espresso);
+    }
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--abu);
+    }
+    .cart-controls { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 26px; height: 26px; border: 1px solid var(--espresso);
+      background: var(--putih); border-radius: 4px; cursor: pointer; font-weight: bold;
+    }
+    .cart-total {
+      display: flex; justify-content: space-between;
+      font-size: 1.2rem; font-weight: bold; margin: 16px 0;
+    }
+    .checkout-form { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .checkout-form input, .checkout-form select {
+      padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit;
+    }
 
+    /* ===== Riwayat Pesanan (Mirip Tabel Stok) ===== */
+    .order-card {
+      background: #fff; border: 1px solid var(--abu); border-radius: 8px;
+      padding: 18px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .badge-status {
+      display: inline-block; padding: 4px 12px; border-radius: 20px;
+      font-size: 0.85rem; font-weight: bold; background: #dcfce7; color: #166534;
+    }
+    .btn-hapus-riwayat {
+      background: #fee2e2; color: var(--merah); border: 0;
+      padding: 6px 12px; border-radius: 4px; cursor: pointer; font-family: inherit;
+    }
+
+    /* ===== Tombol Keranjang Melayang ===== */
+    .floating-cart {
+      position: fixed; bottom: 24px; right: 24px; z-index: 20;
+      background: var(--espresso); color: var(--putih);
+      border: 2px solid var(--karamel); border-radius: 50px;
+      padding: 12px 20px; font-weight: bold; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25); font-family: inherit;
+    }
+
+    /* ===== Kontak & Footer ===== */
+    .info { list-style: none; margin-bottom: 24px; }
     footer { text-align: center; padding: 24px; background: var(--espresso); color: var(--putih); }
 
-    a:focus-visible, button:focus-visible { outline: 3px solid var(--karamel); outline-offset: 2px; }
-
-    /* ===== Mobile ===== */
     @media (max-width: 640px) {
       .menu-toggle { display: block; }
       nav {
         display: none; position: absolute; top: 100%; left: 0; right: 0;
-        flex-direction: column; background: var(--espresso); padding: 10px 24px 18px;
+        flex-direction: column; align-items: flex-start;
+        background: var(--espresso); padding: 10px 24px 18px;
       }
       nav.open { display: flex; }
-      nav a { margin: 10px 0 0; }
+      nav a, .btn-nav-cart { margin: 10px 0 0; }
     }
   </style>
 </head>
@@ -119,21 +184,23 @@
     <button class="menu-toggle" id="menuToggle" aria-label="Buka menu">☰</button>
     <nav id="navLinks">
       <a href="#menu">Menu</a>
+      <a href="#pesanan-saya">Pesanan Saya</a>
       <a href="#tentang">Tentang</a>
       <a href="#kontak">Kontak</a>
+      <button class="btn-nav-cart" onclick="bukaKeranjang()">🛒 Keranjang (<span id="navCartCount">0</span>)</button>
     </nav>
   </header>
 
   <!-- HERO -->
   <section class="hero" id="beranda">
     <h1>Kopi hangat untuk sore yang pelan.</h1>
-    <p>Biji kopi lokal, disangrai tiap pagi, diseduh saat kamu datang.</p>
-    <a href="#menu" class="btn">Lihat menu</a>
+    <p>Biji kopi lokal, disangrai tiap pagi, diseduh saat kamu datang. Pilih menumu dan pesan langsung dari meja.</p>
+    <a href="#menu" class="btn">Pesan Sekarang</a>
   </section>
 
   <!-- MENU -->
   <section class="section" id="menu">
-    <h2>Menu</h2>
+    <h2>Daftar Menu</h2>
     <div class="filters">
       <button class="filter active" data-filter="semua">Semua</button>
       <button class="filter" data-filter="kopi">Kopi</button>
@@ -143,58 +210,94 @@
 
     <div class="menu-grid">
       <article class="item" data-kategori="kopi">
-        <h3>Espresso</h3>
-        <p>Pekat dan singkat.</p>
-        <span class="harga">Rp 15.000</span>
-        <button class="pesan" data-nama="Espresso">Pesan</button>
+        <div>
+          <h3>Espresso</h3>
+          <p>Pekat dan singkat.</p>
+        </div>
+        <div>
+          <span class="harga">Rp 15.000</span>
+          <button class="pesan" style="width:100%" onclick="tambahKeKeranjang('Espresso', 15000)">+ Tambah ke Keranjang</button>
+        </div>
       </article>
       <article class="item" data-kategori="kopi">
-        <h3>Kopi Susu Gula Aren</h3>
-        <p>Espresso, susu segar, gula aren.</p>
-        <span class="harga">Rp 22.000</span>
-        <button class="pesan" data-nama="Kopi Susu Gula Aren">Pesan</button>
+        <div>
+          <h3>Kopi Susu Gula Aren</h3>
+          <p>Espresso, susu segar, gula aren.</p>
+        </div>
+        <div>
+          <span class="harga">Rp 22.000</span>
+          <button class="pesan" style="width:100%" onclick="tambahKeKeranjang('Kopi Susu Gula Aren', 22000)">+ Tambah ke Keranjang</button>
+        </div>
       </article>
       <article class="item" data-kategori="kopi">
-        <h3>Americano</h3>
-        <p>Espresso dengan air panas.</p>
-        <span class="harga">Rp 18.000</span>
-        <button class="pesan" data-nama="Americano">Pesan</button>
+        <div>
+          <h3>Americano</h3>
+          <p>Espresso dengan air panas.</p>
+        </div>
+        <div>
+          <span class="harga">Rp 18.000</span>
+          <button class="pesan" style="width:100%" onclick="tambahKeKeranjang('Americano', 18000)">+ Tambah ke Keranjang</button>
+        </div>
       </article>
       <article class="item" data-kategori="nonkopi">
-        <h3>Matcha Latte</h3>
-        <p>Matcha dan susu, tanpa kopi.</p>
-        <span class="harga">Rp 24.000</span>
-        <button class="pesan" data-nama="Matcha Latte">Pesan</button>
+        <div>
+          <h3>Matcha Latte</h3>
+          <p>Matcha dan susu, tanpa kopi.</p>
+        </div>
+        <div>
+          <span class="harga">Rp 24.000</span>
+          <button class="pesan" style="width:100%" onclick="tambahKeKeranjang('Matcha Latte', 24000)">+ Tambah ke Keranjang</button>
+        </div>
       </article>
       <article class="item" data-kategori="nonkopi">
-        <h3>Teh Tarik</h3>
-        <p>Teh pekat dengan susu.</p>
-        <span class="harga">Rp 16.000</span>
-        <button class="pesan" data-nama="Teh Tarik">Pesan</button>
+        <div>
+          <h3>Teh Tarik</h3>
+          <p>Teh pekat dengan susu.</p>
+        </div>
+        <div>
+          <span class="harga">Rp 16.000</span>
+          <button class="pesan" style="width:100%" onclick="tambahKeKeranjang('Teh Tarik', 16000)">+ Tambah ke Keranjang</button>
+        </div>
       </article>
       <article class="item" data-kategori="makanan">
-        <h3>Roti Bakar Cokelat</h3>
-        <p>Roti tebal, cokelat leleh.</p>
-        <span class="harga">Rp 20.000</span>
-        <button class="pesan" data-nama="Roti Bakar Cokelat">Pesan</button>
+        <div>
+          <h3>Roti Bakar Cokelat</h3>
+          <p>Roti tebal, cokelat leleh.</p>
+        </div>
+        <div>
+          <span class="harga">Rp 20.000</span>
+          <button class="pesan" style="width:100%" onclick="tambahKeKeranjang('Roti Bakar Cokelat', 20000)">+ Tambah ke Keranjang</button>
+        </div>
       </article>
       <article class="item" data-kategori="makanan">
-        <h3>Pisang Goreng</h3>
-        <p>Digoreng saat dipesan.</p>
-        <span class="harga">Rp 15.000</span>
-        <button class="pesan" data-nama="Pisang Goreng">Pesan</button>
+        <div>
+          <h3>Pisang Goreng</h3>
+          <p>Digoreng saat dipesan.</p>
+        </div>
+        <div>
+          <span class="harga">Rp 15.000</span>
+          <button class="pesan" style="width:100%" onclick="tambahKeKeranjang('Pisang Goreng', 15000)">+ Tambah ke Keranjang</button>
+        </div>
       </article>
     </div>
   </section>
 
+  <!-- RIWAYAT PESANAN (Data Tersimpan di Browser) -->
+  <section class="section alt" id="pesanan-saya">
+    <h2>Pesanan Aktif & Riwayat</h2>
+    <div id="daftarRiwayat">
+      <p style="color: #666;">Belum ada pesanan. Silakan pilih menu di atas untuk memesan.</p>
+    </div>
+  </section>
+
   <!-- TENTANG -->
-  <section class="section alt" id="tentang">
+  <section class="section" id="tentang">
     <h2>Tentang kami</h2>
-    <p class="narrow">Kopi Senja dibuka tahun 2024 oleh dua teman yang suka ngopi. Kami membeli biji langsung dari petani lokal dan menyeduhnya tanpa terburu-buru. Ganti teks ini dengan cerita kedai kamu.</p>
+    <p class="narrow">Kopi Senja dibuka tahun 2024 oleh dua teman yang suka ngopi. Kami membeli biji langsung dari petani lokal dan menyeduhnya tanpa terburu-buru.</p>
   </section>
 
   <!-- KONTAK -->
-  <section class="section" id="kontak">
+  <section class="section alt" id="kontak">
     <h2>Kontak</h2>
     <ul class="info">
       <li><strong>Alamat:</strong> Jl. Contoh No. 12, Kota Kamu</li>
@@ -208,11 +311,184 @@
     <p>© <span id="tahun"></span> Kopi Senja</p>
   </footer>
 
+  <!-- TOMBOL MELAYANG -->
+  <button class="floating-cart" onclick="bukaKeranjang()">
+    🛒 Keranjang (<span id="floatCartCount">0</span>)
+  </button>
+
+  <!-- MODAL KERANJANG & CHECKOUT -->
+  <div class="modal-overlay" id="modalKeranjang">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Keranjang Pesanan</h3>
+        <button class="close-modal" onclick="tutupKeranjang()">×</button>
+      </div>
+      <div id="isiKeranjang"></div>
+      <div class="cart-total">
+        <span>Total Bayar:</span>
+        <span id="totalHarga">Rp 0</span>
+      </div>
+      <form class="checkout-form" id="formCheckout">
+        <input type="text" id="namaPemesan" placeholder="Nama Pemesan" required>
+        <select id="tipePesanan" required>
+          <option value="Dine-in (Meja 01)">Dine-in - Meja 01</option>
+          <option value="Dine-in (Meja 02)">Dine-in - Meja 02</option>
+          <option value="Dine-in (Meja 03)">Dine-in - Meja 03</option>
+          <option value="Take Away (Bawa Pulang)">Take Away (Bawa Pulang)</option>
+        </select>
+        <button type="submit" class="btn" style="width:100%; text-align:center;">Konfirmasi Pesanan</button>
+      </form>
+    </div>
+  </div>
+
   <script>
-    // Ganti dengan nomor WhatsApp kamu (format 62, tanpa 0 / tanda +)
     const NOMOR_WA = "6281234567890";
 
-    // 1. Menu hamburger di HP
+    // State Keranjang & Riwayat Pesanan (localStorage)
+    let keranjang = [];
+    let riwayatPesanan = JSON.parse(localStorage.getItem("kopiSenjaOrders")) || [];
+
+    function formatRupiah(angka) {
+      return "Rp " + angka.toLocaleString("id-ID");
+    }
+
+    // 1. Tambah ke keranjang
+    function tambahKeKeranjang(nama, harga) {
+      const itemAda = keranjang.find(item => item.nama === nama);
+      if (itemAda) {
+        itemAda.qty += 1;
+      } else {
+        keranjang.push({ nama, harga, qty: 1 });
+      }
+      updateTampilanKeranjang();
+    }
+
+    // 2. Ubah jumlah (+/-) di keranjang
+    function ubahQty(index, delta) {
+      keranjang[index].qty += delta;
+      if (keranjang[index].qty <= 0) {
+        keranjang.splice(index, 1);
+      }
+      updateTampilanKeranjang();
+    }
+
+    // 3. Render isi keranjang & hitung total
+    function updateTampilanKeranjang() {
+      const totalItem = keranjang.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById("navCartCount").textContent = totalItem;
+      document.getElementById("floatCartCount").textContent = totalItem;
+
+      const wadah = document.getElementById("isiKeranjang");
+      wadah.innerHTML = "";
+      let totalBayar = 0;
+
+      if (keranjang.length === 0) {
+        wadah.innerHTML = "<p style='color:#666; text-align:center; padding:16px 0;'>Keranjang masih kosong.</p>";
+      } else {
+        keranjang.forEach((item, idx) => {
+          const subtotal = item.harga * item.qty;
+          totalBayar += subtotal;
+          wadah.innerHTML += `
+            <div class="cart-item">
+              <div>
+                <strong>${item.nama}</strong><br>
+                <small>${formatRupiah(item.harga)} x ${item.qty}</small>
+              </div>
+              <div class="cart-controls">
+                <button type="button" class="qty-btn" onclick="ubahQty(${idx}, -1)">-</button>
+                <span>${item.qty}</span>
+                <button type="button" class="qty-btn" onclick="ubahQty(${idx}, 1)">+</button>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      document.getElementById("totalHarga").textContent = formatRupiah(totalBayar);
+    }
+
+    // 4. Proses Checkout & Simpan ke localStorage
+    document.getElementById("formCheckout").addEventListener("submit", function(e) {
+      e.preventDefault();
+      if (keranjang.length === 0) {
+        alert("Pilih minimal 1 menu dulu sebelum memesan!");
+        return;
+      }
+
+      const namaPemesan = document.getElementById("namaPemesan").value.trim();
+      const tipePesanan = document.getElementById("tipePesanan").value;
+      const totalBayar = keranjang.reduce((sum, item) => sum + (item.harga * item.qty), 0);
+
+      const pesananBaru = {
+        id: "ORD-" + Date.now().toString().slice(-5),
+        waktu: new Date().toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit' }),
+        pemesan: namaPemesan,
+        tipe: tipePesanan,
+        items: [...keranjang],
+        total: totalBayar
+      };
+
+      riwayatPesanan.unshift(pesananBaru);
+      localStorage.setItem("kopiSenjaOrders", JSON.stringify(riwayatPesanan));
+
+      keranjang = [];
+      updateTampilanKeranjang();
+      renderRiwayat();
+      this.reset();
+      tutupKeranjang();
+
+      // Scroll otomatis ke bagian Pesanan Saya
+      document.getElementById("pesanan-saya").scrollIntoView({ behavior: "smooth" });
+    });
+
+    // 5. Render Riwayat Pesanan
+    function renderRiwayat() {
+      const wadah = document.getElementById("daftarRiwayat");
+      if (riwayatPesanan.length === 0) {
+        wadah.innerHTML = "<p style='color: #666;'>Belum ada pesanan. Silakan pilih menu di atas untuk memesan.</p>";
+        return;
+      }
+
+      wadah.innerHTML = "";
+      riwayatPesanan.forEach((order, index) => {
+        const daftarItemText = order.items.map(i => `${i.nama} (${i.qty}x)`).join(", ");
+        const pesanWA = `Halo Kopi Senja, konfirmasi pesanan *${order.id}*\nNama: ${order.pemesan} (${order.tipe})\nMenu: ${daftarItemText}\nTotal: ${formatRupiah(order.total)}`;
+        const linkWA = `https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(pesanWA)}`;
+
+        wadah.innerHTML += `
+          <div class="order-card">
+            <div>
+              <strong>#${order.id} - ${order.pemesan}</strong> <small>(${order.tipe} • Pukul ${order.waktu})</small>
+              <p style="margin: 4px 0;">${daftarItemText}</p>
+              <strong style="color: var(--sage);">Total: ${formatRupiah(order.total)}</strong>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <span class="badge-status">Sedang Disiapkan</span>
+              <a href="${linkWA}" target="_blank" class="btn" style="padding:6px 12px; font-size:0.85rem;">Kirim Struk WA</a>
+              <button class="btn-hapus-riwayat" onclick="hapusRiwayat(${index})">Selesai / Hapus</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function hapusRiwayat(index) {
+      if (confirm("Hapus pesanan ini dari daftar?")) {
+        riwayatPesanan.splice(index, 1);
+        localStorage.setItem("kopiSenjaOrders", JSON.stringify(riwayatPesanan));
+        renderRiwayat();
+      }
+    }
+
+    // Kontrol Modal & Navbar
+    function bukaKeranjang() {
+      updateTampilanKeranjang();
+      document.getElementById("modalKeranjang").classList.add("open");
+    }
+    function tutupKeranjang() {
+      document.getElementById("modalKeranjang").classList.remove("open");
+    }
+
     const menuToggle = document.getElementById("menuToggle");
     const navLinks = document.getElementById("navLinks");
     menuToggle.addEventListener("click", () => navLinks.classList.toggle("open"));
@@ -220,15 +496,12 @@
       a.addEventListener("click", () => navLinks.classList.remove("open"))
     );
 
-    // 2. Filter menu (Semua / Kopi / Non-kopi / Makanan)
     const tombolFilter = document.querySelectorAll(".filter");
     const itemMenu = document.querySelectorAll(".item");
-
     tombolFilter.forEach(tombol => {
       tombol.addEventListener("click", () => {
         tombolFilter.forEach(t => t.classList.remove("active"));
         tombol.classList.add("active");
-
         const pilihan = tombol.dataset.filter;
         itemMenu.forEach(item => {
           const cocok = pilihan === "semua" || item.dataset.kategori === pilihan;
@@ -237,20 +510,11 @@
       });
     });
 
-    // 3. Tombol "Pesan" membuka WhatsApp dengan nama menu
-    document.querySelectorAll(".pesan").forEach(tombol => {
-      tombol.addEventListener("click", () => {
-        const pesan = `Halo Kopi Senja, saya mau pesan ${tombol.dataset.nama}.`;
-        window.open(`https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(pesan)}`, "_blank");
-      });
-    });
-
-    // 4. Tombol chat WhatsApp di bagian kontak
-    document.getElementById("waBtn").href =
-      `https://wa.me/${NOMOR_WA}?text=${encodeURIComponent("Halo Kopi Senja!")}`;
-
-    // 5. Tahun otomatis di footer
+    document.getElementById("waBtn").href = `https://wa.me/${NOMOR_WA}?text=${encodeURIComponent("Halo Kopi Senja!")}`;
     document.getElementById("tahun").textContent = new Date().getFullYear();
+
+    // Jalankan saat halaman dibuka
+    renderRiwayat();
   </script>
 
 </body>
